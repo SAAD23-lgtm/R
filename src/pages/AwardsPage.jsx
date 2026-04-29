@@ -1682,7 +1682,7 @@ export default function AwardsPage() {
 
                     transition={{ delay: index * 0.12, type: "spring", stiffness: 120, damping: 18 }}
 
-                    whileHover={{ scale: 1.15, rotate: 10, boxShadow: "0px 25px 60px rgba(255, 193, 7, 0.5)" }}
+                    whileHover={{ scale: 1.15, rotate: 10 }}
 
                     whileTap={{ scale: 0.92 }}
 

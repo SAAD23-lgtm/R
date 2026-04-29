@@ -386,7 +386,7 @@ export default function QuizPage() {
 
           <motion.button
 
-            whileHover={{ scale: 1.05, boxShadow: "0px 10px 20px rgba(0,0,0,0.2)" }}
+            whileHover={{ scale: 1.05 }}
 
             whileTap={{ scale: 0.95 }}
 
@@ -619,7 +619,7 @@ export default function QuizPage() {
 
                     transition={{ delay: index * 0.15, type: "spring", stiffness: 100, damping: 20 }}
 
-                    whileHover={!showResult ? { scale: 1.05, x: 15, boxShadow: "0px 15px 40px rgba(99, 102, 241, 0.4)" } : {}}
+                    whileHover={!showResult ? { scale: 1.05, x: 15 } : {}}
 
                     whileTap={!showResult ? { scale: 0.95, rotateY: 10 } : {}}
 

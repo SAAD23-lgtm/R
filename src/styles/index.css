@@ -26,13 +26,13 @@ body {
 }
 
 
-/* Fantasy kid avatar (top-right) */
+/* Fantasy kid avatar (bottom-left) */
 .fantasy-kid-widget {
   position: fixed;
-  top: 0.55rem;
-  right: 0.7rem;
-  width: 148px;
-  height: 168px;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  width: 112px;
+  height: 128px;
   z-index: 13200;
   pointer-events: none;
   user-select: none;
@@ -294,10 +294,10 @@ body {
   }
 
   .fantasy-kid-widget {
-    top: 0.35rem;
-    right: 0.4rem;
-    width: 110px;
-    height: 130px;
+    bottom: 0.65rem;
+    left: 0.65rem;
+    width: 96px;
+    height: 112px;
   }
 }
 
@@ -308,10 +308,10 @@ body {
   }
 
   .fantasy-kid-widget {
-    top: 0.25rem;
-    right: 0.3rem;
-    width: 95px;
-    height: 115px;
+    bottom: 0.55rem;
+    left: 0.55rem;
+    width: 88px;
+    height: 102px;
   }
 }
 
@@ -322,10 +322,10 @@ body {
   }
 
   .fantasy-kid-widget {
-    top: 0.2rem;
-    right: 0.25rem;
-    width: 85px;
-    height: 100px;
+    bottom: 0.45rem;
+    left: 0.45rem;
+    width: 78px;
+    height: 92px;
   }
 
   /* Enhanced map questions for small screens */
@@ -3661,6 +3661,60 @@ body::before {
     inset 0 -4px 0 rgba(0, 0, 0, 0.15) !important;
 }
 
+.magical-map-treasure .map-marker-chip-simple {
+  box-shadow:
+    0 8px 18px rgba(8, 37, 82, 0.28),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.12) !important;
+}
+
+.magical-map-mini-filter > div {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.magical-map-mini-filter > div > div:first-child:not(:only-child) {
+  display: none;
+}
+
+.magical-map-mini-filter button {
+  white-space: nowrap;
+  min-height: 1.9rem;
+  flex: 0 0 auto;
+  box-shadow: 0 4px 10px rgba(8, 37, 82, 0.12) !important;
+}
+
+.magical-map-filter-scroll {
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.1rem 0.1rem 0.45rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(30, 64, 175, 0.38) rgba(226, 232, 240, 0.75);
+}
+
+.magical-map-filter-scroll button {
+  scroll-snap-align: center;
+}
+
+.magical-map-filter-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+
+.magical-map-filter-scroll::-webkit-scrollbar-track {
+  background: rgba(226, 232, 240, 0.75);
+  border-radius: 999px;
+}
+
+.magical-map-filter-scroll::-webkit-scrollbar-thumb {
+  background: rgba(30, 64, 175, 0.38);
+  border-radius: 999px;
+}
+
+.kid-treasure-map .map-stage-legend {
+  display: none;
+}
+
 .magical-map-treasure .map-marker-tooltip,
 .magical-map-treasure .map-inquiry-card {
   border-color: #bcdcff;
@@ -5703,4 +5757,3 @@ body::before {
 .animate-slide-in-right-bounce {
   animation: slide-in-right-bounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
-

@@ -14,9 +14,9 @@ export default function PageTransition({ children }) {
   return (
     <motion.div
       className="relative"
-      initial={{ opacity: 0, y: 18, scale: 0.985, rotate: -0.25, filter: 'blur(6px)' }}
-      animate={{ opacity: 1, y: 0, scale: 1, rotate: 0, filter: 'blur(0px)', transition }}
-      exit={{ opacity: 0, y: -10, scale: 0.985, rotate: 0.25, filter: 'blur(8px)', transition: exitTransition }}
+      initial={{ opacity: 0, y: 18, scale: 0.985, rotate: -0.25 }}
+      animate={{ opacity: 1, y: 0, scale: 1, rotate: 0, transition }}
+      exit={{ opacity: 0, y: -10, scale: 0.985, rotate: 0.25, transition: exitTransition }}
     >
       {!prefersReducedMotion && (
         <motion.div

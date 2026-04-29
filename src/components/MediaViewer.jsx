@@ -68,10 +68,28 @@ const inferType = (item) => {
 };
 
 const splitDescription = (description = '') => {
-    const cleaned = String(description || '').replace(/\s+/g, ' ').trim();
-    if (!cleaned) return [];
-    const parts = cleaned.split(/\s*(?:|•)\s*/).map((part) => part.trim()).filter(Boolean);
-    return parts.length > 1 ? parts : [];
+    const raw = String(description || '').trim();
+    if (!raw) return [];
+
+    const normalized = raw
+        .replace(/\r\n/g, '\n')
+        .replace(/[\u2022\u25AA\u25CF\u25E6]/g, '\n')
+        .replace(/\s{2,}/g, '\n');
+
+    const lineParts = normalized
+        .split(/\n+/)
+        .map((part) => part.replace(/\s+/g, ' ').trim())
+        .filter((part) => part.length > 2);
+
+    if (lineParts.length > 1) return lineParts;
+
+    const sentenceParts = raw
+        .replace(/\s+/g, ' ')
+        .split(/(?<=[.!\u061F\u060C\u061B])\s+/)
+        .map((part) => part.trim())
+        .filter((part) => part.length > 2);
+
+    return sentenceParts.length > 1 ? sentenceParts : [];
 };
 
 export default function MediaViewer({ item, onClose }) {
@@ -144,7 +162,6 @@ export default function MediaViewer({ item, onClose }) {
     const isPptx = normalizedItem.type === 'pptx';
     const isRemote = /^https?:\/\//i.test(normalizedItem.path || '');
     const hasAttribution = normalizedItem.source || normalizedItem.author || normalizedItem.license || normalizedItem.sourceUrl;
-    const iconEmoji = isVideo ? '' : isImage ? '' : isAudio ? '' : isPptx ? '' : isPdf ? '' : '';
 
     const canPreview = isVideo || isImage || isAudio || isPdf || isPptx;
     const canDownload = Boolean(normalizedItem.path);
@@ -152,6 +169,18 @@ export default function MediaViewer({ item, onClose }) {
     const zoomIn = () => setZoom((value) => Math.min(3, Number((value + 0.25).toFixed(2))));
     const zoomOut = () => setZoom((value) => Math.max(1, Number((value - 0.25).toFixed(2))));
     const resetZoom = () => setZoom(1);
+
+    const typeLabel = isVideo
+        ? 'فيديو'
+        : isImage
+            ? 'صورة'
+            : isAudio
+                ? 'صوت'
+                : isPptx
+                    ? 'عرض'
+                    : isPdf
+                        ? 'ملف PDF'
+                        : 'ملف';
 
     const modal = (
         <motion.div
@@ -169,14 +198,14 @@ export default function MediaViewer({ item, onClose }) {
                 animate={{ y: 0, opacity: 1, scale: 1 }}
                 exit={{ y: 24, opacity: 0, scale: 0.97 }}
                 transition={{ type: 'spring', stiffness: 240, damping: 24 }}
-                className="relative mx-auto h-full w-full max-w-6xl rounded-[30px] border border-white/30 bg-gradient-to-br from-white via-[#F4FAFF] to-[#FFF4FB] shadow-[0_25px_80px_rgba(2,6,23,0.45)] overflow-hidden"
+                className="relative mx-auto h-full w-full max-w-6xl overflow-hidden rounded-[30px] border border-white/30 bg-gradient-to-br from-white via-[#F4FAFF] to-[#FFF4FB] shadow-[0_25px_80px_rgba(2,6,23,0.45)]"
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="pointer-events-none absolute inset-0">
                     <motion.span
                         animate={{ y: [0, -16, 0], x: [0, 12, 0] }}
                         transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-                        className="absolute -top-14 -left-16 h-44 w-44 rounded-full bg-pink-200/40 blur-3xl"
+                        className="absolute -left-16 -top-14 h-44 w-44 rounded-full bg-pink-200/40 blur-3xl"
                     />
                     <motion.span
                         animate={{ y: [0, 18, 0], x: [0, -14, 0] }}
@@ -186,18 +215,6 @@ export default function MediaViewer({ item, onClose }) {
                 </div>
 
                 <header className="relative z-10 flex items-center justify-between gap-3 border-b border-sky-100/80 bg-white/80 px-4 py-3 sm:px-6 sm:py-4">
-                    <div className="min-w-0 text-right">
-                        <div className="flex items-center justify-end gap-2 text-xs font-black text-slate-600">
-                            <span className="rounded-full border border-sky-100 bg-sky-50 px-2.5 py-1">
-                                {isVideo ? 'فيديو' : isImage ? 'صورة' : isAudio ? 'صوت' : isPptx ? 'عرض' : isPdf ? 'ملف PDF' : 'ملف'}
-                            </span>
-                            <span className="text-xl leading-none">{iconEmoji}</span>
-                        </div>
-                        <h3 className="mt-1 line-clamp-1 text-lg sm:text-2xl font-black text-slate-800">
-                            {normalizedItem.title}
-                        </h3>
-                    </div>
-
                     <button
                         type="button"
                         className="rounded-full border border-slate-200 bg-white p-2 text-slate-700 transition hover:bg-slate-100"
@@ -206,23 +223,34 @@ export default function MediaViewer({ item, onClose }) {
                     >
                         <X size={24} weight="bold" />
                     </button>
+
+                    <div className="min-w-0 text-right">
+                        <div className="flex items-center justify-end gap-2 text-xs font-black text-slate-600">
+                            <span className="rounded-full border border-sky-100 bg-sky-50 px-2.5 py-1">
+                                {typeLabel}
+                            </span>
+                        </div>
+                        <h3 className="mt-1 line-clamp-1 text-lg font-black text-slate-800 sm:text-2xl">
+                            {normalizedItem.title}
+                        </h3>
+                    </div>
                 </header>
 
                 <div className="relative z-10 grid h-[calc(100%-71px)] grid-cols-1 xl:grid-cols-[1fr_330px]">
                     <div className="flex min-h-[320px] items-center justify-center bg-gradient-to-b from-slate-100 to-slate-200/60 p-3 sm:p-5">
-                        <div className="relative h-full w-full rounded-3xl border border-white/70 bg-slate-950 shadow-inner overflow-hidden">
+                        <div className="relative h-full w-full overflow-hidden rounded-3xl border border-white/70 bg-slate-950 shadow-inner">
                             {isImage && (
                                 <div className="absolute left-3 top-3 z-20 flex items-center gap-2 rounded-full border border-white/20 bg-slate-900/70 px-2 py-1 text-white">
-                                    <button type="button" onClick={zoomOut} className="rounded-full p-1 hover:bg-white/15" aria-label="تصغير">
-                                        <Minus size={16} weight="bold" />
+                                    <span className="text-[11px] font-black">{Math.round(zoom * 100)}%</span>
+                                    <button type="button" onClick={zoomIn} className="rounded-full p-1 hover:bg-white/15" aria-label="تكبير">
+                                        <Plus size={16} weight="bold" />
                                     </button>
                                     <button type="button" onClick={resetZoom} className="rounded-full p-1 hover:bg-white/15" aria-label="إعادة التكبير">
                                         <ArrowsClockwise size={16} weight="bold" />
                                     </button>
-                                    <button type="button" onClick={zoomIn} className="rounded-full p-1 hover:bg-white/15" aria-label="تكبير">
-                                        <Plus size={16} weight="bold" />
+                                    <button type="button" onClick={zoomOut} className="rounded-full p-1 hover:bg-white/15" aria-label="تصغير">
+                                        <Minus size={16} weight="bold" />
                                     </button>
-                                    <span className="text-[11px] font-black">{Math.round(zoom * 100)}%</span>
                                 </div>
                             )}
 
@@ -249,7 +277,6 @@ export default function MediaViewer({ item, onClose }) {
                                             controls
                                             autoPlay
                                             muted
-                                            defaultMuted
                                             playsInline
                                             preload="auto"
                                             className="h-full w-full bg-black object-contain"
@@ -334,7 +361,7 @@ export default function MediaViewer({ item, onClose }) {
 
                                     {!canPreview && (
                                         <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-white">
-                                            <p className="text-xl font-black">هذا النوع من الملفات يحتاج فتح خارجي.</p>
+                                            <p className="text-xl font-black">هذا النوع من الملفات يحتاج فتحًا خارجيًا.</p>
                                             <p className="text-sm font-bold text-white/75">استخدم زر "فتح الملف" من الأسفل.</p>
                                         </div>
                                     )}

@@ -18,6 +18,13 @@ const CATEGORY_GLOW = {
     projects: 'rgba(139, 92, 246, 0.45)'
 };
 
+const CATEGORY_MARKER_SYMBOL = {
+    minerals: '●',
+    energy: '▲',
+    water: '●',
+    projects: '■'
+};
+
 const AMBIENT_MOVERS_BY_CATEGORY = {
     all: [
         { id: 'ambient-cloud-1', emoji: '☁️', left: '7%', top: '8%', dx: 8, dy: 4, rotate: 4, size: '1.45rem', duration: 8.2, delay: 0.2 },
@@ -366,6 +373,7 @@ export default function MagicalMap({
     mapVariant = 'default',
     compactMode = false,
     largeMode = false,
+    kidSimpleMode = true,
     enableCameraControls = true,
     containerClassName = ''
 }) {
@@ -394,6 +402,7 @@ export default function MagicalMap({
     const containerRef = useRef(null);
     const sceneRef = useRef(null);
     const markerBoundsRef = useRef(null);
+    const categoryScrollerRef = useRef(null);
     const resetTimerRef = useRef(null);
     const progressiveRevealTimerRef = useRef(null);
     const cameraRef = useRef({ x: 0, y: 0, scale: 1 });
@@ -408,22 +417,23 @@ export default function MagicalMap({
     const shouldShowAudioControl = showAudioControl && !compactMode;
     const shouldShowCategorySidebar = showCategorySidebar && !compactMode;
     const shouldShowLandmarkPicker = showLandmarkPicker && showCategorySidebar && (!compactMode || largeMode);
-    const shouldShowCategoryChips = showCategoryChips && showCategorySidebar && (largeMode || !compactMode);
+    const shouldShowCategoryChips = showCategoryChips && (largeMode || !compactMode);
     const shouldShowCompass = showCompass && !compactMode;
     const shouldShowNarratorGuide = showNarratorGuide && narratorEnabled && !compactMode;
     const shouldShowSignature = showSignature;
     const shouldShowInquiry = showInquiryTool && showInquiryCard;
-    const shouldShowCameraControls = enableCameraControls && (!compactMode || largeMode);
+    const shouldShowCameraControls = enableCameraControls && (!compactMode || largeMode) && !kidSimpleMode;
     const shouldShowMapLegend = showMapLegend && !compactMode;
     const shouldShowKidHelper = showKidHelper && !compactMode;
+    const useIconOnlyInquiryButton = kidSimpleMode || compactMode;
     const variantTheme = MAP_VARIANTS[mapVariant] || MAP_VARIANTS.default;
     const mapAspectClass = largeMode
         ? 'aspect-[5/4] md:aspect-[16/10] lg:aspect-[16/9] min-h-[440px] md:min-h-[560px]'
         : 'aspect-square md:aspect-[4/3]';
     const markerInsetClass = '';
     // علامات مصغرة ومنظمة بشكل أفضل
-    const markerButtonPaddingClass = largeMode ? 'p-2.5 md:p-3' : 'p-2 md:p-2.5';
-    const markerEmojiClass = largeMode ? 'text-base md:text-lg' : 'text-sm md:text-base';
+    const markerButtonPaddingClass = kidSimpleMode ? 'p-1.5 md:p-2' : (largeMode ? 'p-2.5 md:p-3' : 'p-2 md:p-2.5');
+    const markerEmojiClass = kidSimpleMode ? 'text-sm md:text-base' : (largeMode ? 'text-base md:text-lg' : 'text-sm md:text-base');
     const allowDrag = camera.scale > 1.02;
     const cursorClass = allowDrag ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default';
 
@@ -440,6 +450,14 @@ export default function MagicalMap({
             onCategoryChange(resolvedCategory);
         }
     };
+
+    useEffect(() => {
+        const scroller = categoryScrollerRef.current;
+        if (!scroller) return;
+
+        const activeButton = scroller.querySelector(`[data-category-id="${activeCategory}"]`);
+        activeButton?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }, [activeCategory]);
 
     const getCameraBounds = useCallback((scale) => {
         const containerEl = containerRef.current;
@@ -686,18 +704,21 @@ export default function MagicalMap({
         () => filteredLocations.map((location) => location.id).join('|'),
         [filteredLocations]
     );
-    const shouldShowProgressiveMarkerTool = filteredLocations.length > 1;
+    const shouldShowProgressiveMarkerTool = filteredLocations.length > 1 && !kidSimpleMode;
 
     const highlightLocation = pinnedLocationId || focusLocationId;
     const activeHighlightId = highlightLocation || lastSelectedLocationId;
 
-    const ambientLights = useMemo(() => ([
-        { id: 'light-1', top: '8%', left: '10%', size: 140, color: 'rgba(250, 204, 21, 0.35)', dx: 18, dy: 14, duration: 7.6 },
-        { id: 'light-2', top: '20%', right: '14%', size: 180, color: 'rgba(56, 189, 248, 0.28)', dx: -24, dy: 18, duration: 9.2 },
-        { id: 'light-3', bottom: '16%', left: '18%', size: 170, color: 'rgba(192, 132, 252, 0.28)', dx: 20, dy: -18, duration: 10.1 },
-        { id: 'light-4', bottom: '8%', right: '10%', size: 130, color: 'rgba(16, 185, 129, 0.25)', dx: -15, dy: -13, duration: 8.7 }
-    ]), []);
+    const ambientLights = useMemo(() => (
+        kidSimpleMode ? [] : [
+            { id: 'light-1', top: '8%', left: '10%', size: 140, color: 'rgba(250, 204, 21, 0.35)', dx: 18, dy: 14, duration: 7.6 },
+            { id: 'light-2', top: '20%', right: '14%', size: 180, color: 'rgba(56, 189, 248, 0.28)', dx: -24, dy: 18, duration: 9.2 },
+            { id: 'light-3', bottom: '16%', left: '18%', size: 170, color: 'rgba(192, 132, 252, 0.28)', dx: 20, dy: -18, duration: 10.1 },
+            { id: 'light-4', bottom: '8%', right: '10%', size: 130, color: 'rgba(16, 185, 129, 0.25)', dx: -15, dy: -13, duration: 8.7 }
+        ]
+    ), [kidSimpleMode]);
     const ambientMovers = useMemo(() => {
+        if (kidSimpleMode) return [];
         const sharedMovers = AMBIENT_MOVERS_BY_CATEGORY.all || [];
 
         if (activeCategory === 'all') {
@@ -711,7 +732,7 @@ export default function MagicalMap({
         }
 
         return [...sharedMovers, ...(AMBIENT_MOVERS_BY_CATEGORY[activeCategory] || [])];
-    }, [activeCategory]);
+    }, [activeCategory, kidSimpleMode]);
 
     const getMarkerPercentPosition = (loc) => {
         const projected = lngLatToSvg(loc);
@@ -973,9 +994,9 @@ export default function MagicalMap({
     };
 
     const handleWheelZoom = (event) => {
-        if (!enableCameraControls) return;
+        if (!enableCameraControls || kidSimpleMode) return;
         if (event.target?.closest?.('button,select,input,textarea')) return;
-        event.preventDefault();
+        if (event.cancelable) event.preventDefault();
         const step = event.deltaY < 0 ? 0.12 : -0.12;
         adjustCameraZoom(step);
     };
@@ -1219,7 +1240,7 @@ export default function MagicalMap({
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={() => setSatelliteMode(s => !s)}
-                        className={`p-4 rounded-full shadow-2xl transition-all border-4 border-white font-bold text-sm ${satelliteMode ? 'bg-amber-500 text-white scale-110' : 'bg-white text-slate-600 hover:bg-slate-100'}`}
+                        className={`${kidSimpleMode ? 'hidden' : ''} p-4 rounded-full shadow-2xl transition-all border-4 border-white font-bold text-sm ${satelliteMode ? 'bg-amber-500 text-white scale-110' : 'bg-white text-slate-600 hover:bg-slate-100'}`}
                         title={satelliteMode ? 'إخفاء خريطة القمر الصناعي' : 'عرض خريطة القمر الصناعي'}
                     >
                         🛰️
@@ -1230,7 +1251,7 @@ export default function MagicalMap({
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={() => setShowDecorations(s => !s)}
-                        className={`p-4 rounded-full shadow-2xl transition-all border-4 border-white font-bold text-sm ${showDecorations ? 'bg-blue-500 text-white scale-110' : 'bg-white text-slate-600 hover:bg-slate-100'}`}
+                        className={`${kidSimpleMode ? 'hidden' : ''} p-4 rounded-full shadow-2xl transition-all border-4 border-white font-bold text-sm ${showDecorations ? 'bg-blue-500 text-white scale-110' : 'bg-white text-slate-600 hover:bg-slate-100'}`}
                         title={showDecorations ? 'إخفاء الرموز والعناصر' : 'عرض الرموز والعناصر'}
                     >
                         ✨
@@ -1342,31 +1363,37 @@ export default function MagicalMap({
             )}
 
             {shouldShowCategoryChips && (
-                <div className="magical-map-categories absolute top-28 left-3 right-3 md:top-20 md:left-auto md:right-5 lg:right-24 z-40 md:max-w-[72vw]">
-                    <div className="rounded-2xl border border-white/80 bg-white/90 backdrop-blur px-3 py-2 shadow-lg">
+                <div className="magical-map-categories magical-map-mini-filter absolute top-3 left-3 right-3 md:top-4 md:left-auto md:right-4 z-40 md:max-w-[560px]">
+                    <div className="rounded-2xl border border-white/80 bg-white/88 backdrop-blur px-2 py-1.5 shadow-lg">
                         <div className="text-[11px] font-black text-slate-500 mb-2">اختر فئة الاستكشاف</div>
-                        <div className="flex flex-nowrap md:flex-wrap gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        <div
+                            ref={categoryScrollerRef}
+                            className="magical-map-filter-scroll flex flex-nowrap gap-1.5 overflow-x-auto"
+                            dir="rtl"
+                        >
                             <button
                                 type="button"
+                                data-category-id="all"
                                 onClick={() => handleCategoryQuickSelect('all')}
-                                className={`px-3 py-1.5 rounded-full text-xs font-black border transition ${activeCategory === 'all'
+                                className={`px-2.5 py-1 rounded-full text-[11px] md:text-xs font-black border transition active:scale-95 ${activeCategory === 'all'
                                     ? 'bg-slate-900 text-white border-slate-900'
                                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                                     }`}
                             >
-                                🌍  {categoryCounts.all}
+                                الكل {categoryCounts.all}
                             </button>
                             {CATEGORIES.map((cat) => (
                                 <button
                                     key={`quick-cat-${cat.id}`}
                                     type="button"
+                                    data-category-id={cat.id}
                                     onClick={() => handleCategoryQuickSelect(cat.id)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-black border transition ${activeCategory === cat.id
+                                    className={`px-2.5 py-1 rounded-full text-[11px] md:text-xs font-black border transition active:scale-95 ${activeCategory === cat.id
                                         ? `${cat.color} text-white border-transparent`
                                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                                         }`}
                                 >
-                                    {cat.icon} {cat.label}  {categoryCounts[cat.id] || 0}
+                                    {cat.label} {categoryCounts[cat.id] || 0}
                                 </button>
                             ))}
                         </div>
@@ -1619,14 +1646,7 @@ export default function MagicalMap({
 
                 {/* 💙 The Nile River - Animated Flow */}
                 <motion.path
-                    d="
-                    M 250 380     /* High Dam Area */
-                    Q 260 280 240 200 /* Qena Bend */
-                    Q 245 150 250 120 /* Cairo */
-                    L 220 50      /* Rosetta */
-                    M 250 120
-                    L 280 50      /* Damietta */
-                    "
+                    d="M 250 380 Q 260 280 240 200 Q 245 150 250 120 L 220 50 M 250 120 L 280 50"
                     fill="none"
                     stroke={variantTheme.nile}
                     strokeWidth="8"
@@ -1694,7 +1714,7 @@ export default function MagicalMap({
                 </motion.g>
 
                 {/*  TOPOGRAPHY & INFRASTRUCTURE (New Layer)  */}
-                <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3.2 }}>
+                <motion.g initial={{ opacity: 0 }} animate={{ opacity: kidSimpleMode ? 0 : 1 }} transition={{ delay: kidSimpleMode ? 0 : 3.2 }} pointerEvents={kidSimpleMode ? 'none' : 'auto'}>
 
                     {/* ⛰️ Mountains: Red Sea Range */}
                     <path
@@ -1780,7 +1800,7 @@ export default function MagicalMap({
                 </motion.g>
 
                 {/*  DECORATIONS (Animated Appearance - Smaller & Toggleable)  */}
-                <motion.g initial={{ opacity: 0, scale: 0 }} animate={{ opacity: showDecorations ? 1 : 0, scale: 1 }} transition={{ delay: 3.5, type: 'spring', opacity: { duration: 0.4 } }}>
+                <motion.g initial={{ opacity: 0, scale: 0 }} animate={{ opacity: !kidSimpleMode && showDecorations ? 1 : 0, scale: 1 }} transition={{ delay: kidSimpleMode ? 0 : 3.5, type: 'spring', opacity: { duration: 0.4 } }} pointerEvents={kidSimpleMode ? 'none' : 'auto'}>
 
                     {/* 🌞 Sun */}
                     <g className="animate-spin-slow origin-center" style={{ transformBox: 'fill-box' }} onClick={(event) => handleSceneInquiry('sun', event)}>
@@ -1874,7 +1894,7 @@ export default function MagicalMap({
                     </motion.span>
                 ))}
 
-                {AMBIENT_SPARKLE_POINTS.map((spark) => (
+                {!kidSimpleMode && AMBIENT_SPARKLE_POINTS.map((spark) => (
                     <motion.span
                         key={spark.id}
                         className="absolute w-1.5 h-1.5 rounded-full bg-white/85"
@@ -1904,7 +1924,7 @@ export default function MagicalMap({
                             let { x, y } = getMarkerPercentPosition(loc);
                             
                             // تعديل المواضع لتجنب التداخل - تحسين التنظيم
-                            const MIN_DISTANCE = 4.5; // الحد الأدنى للمسافة بين العلامات (بالنسبة المئوية)
+                            const MIN_DISTANCE = kidSimpleMode ? 3.2 : 4.5; // الحد الأدنى للمسافة بين العلامات (بالنسبة المئوية)
                             const adjustedPositions = displayedLocations.slice(0, i).reduce((acc, prevLoc, prevIdx) => {
                                 const prevPos = getMarkerPercentPosition(prevLoc);
                                 const dx = x - prevPos.x;
@@ -1929,25 +1949,37 @@ export default function MagicalMap({
                             const isHighlighted = highlightLocation === loc.id;
                             const dimmed = highlightLocation && !isHighlighted;
                             const markerGlow = CATEGORY_GLOW[loc.cat] || 'rgba(148, 163, 184, 0.35)';
+                            const markerSymbol = kidSimpleMode ? (CATEGORY_MARKER_SYMBOL[loc.cat] || '●') : loc.emoji;
+                            const markerAnimation = kidSimpleMode
+                                ? { scale: 1, opacity: dimmed ? 0.45 : 1, y: 0 }
+                                : { scale: 1, opacity: dimmed ? 0.45 : 1, y: [0, -10, 0] };
+                            const markerTransition = kidSimpleMode
+                                ? {
+                                    delay: i * MAP_MARKER_STAGGER + MAP_REVEAL_DELAY,
+                                    type: 'spring',
+                                    stiffness: 180,
+                                    damping: 18
+                                }
+                                : {
+                                    delay: i * MAP_MARKER_STAGGER + MAP_REVEAL_DELAY,
+                                    type: 'spring',
+                                    stiffness: 180,
+                                    damping: 16,
+                                    y: {
+                                        duration: 2.8 + (i % 6) * 0.3,
+                                        repeat: Infinity,
+                                        ease: 'easeInOut',
+                                        delay: MAP_REVEAL_DELAY + i * MAP_MARKER_STAGGER
+                                    }
+                                };
 
                             return (
                                 <motion.div
                                     key={loc.id}
                                     initial={{ scale: 0, opacity: 0, y: 20 }}
-                                    animate={{ scale: 1, opacity: dimmed ? 0.45 : 1, y: [0, -10, 0] }}
+                                    animate={markerAnimation}
                                     exit={{ scale: 0, opacity: 0 }}
-                                    transition={{
-                                        delay: i * MAP_MARKER_STAGGER + MAP_REVEAL_DELAY,
-                                        type: 'spring',
-                                        stiffness: 180,
-                                        damping: 16,
-                                        y: {
-                                            duration: 2.8 + (i % 6) * 0.3,
-                                            repeat: Infinity,
-                                            ease: 'easeInOut',
-                                            delay: MAP_REVEAL_DELAY + i * MAP_MARKER_STAGGER
-                                        }
-                                    }}
+                                    transition={markerTransition}
                                     className={`absolute ${dimmed ? 'grayscale' : ''}`}
                                     style={{ left: `${x}%`, top: `${y}%`, transform: 'translate(-50%, -50%)' }}
                                 >
@@ -1956,14 +1988,14 @@ export default function MagicalMap({
                                         onMouseEnter={() => handleLocationHover(loc)}
                                         onMouseLeave={() => setHoveredLocation(null)}
                                         onClick={() => handleMarkerSelect(loc)}
-                                        whileHover={{ scale: 1.25, rotate: [0, -5, 5, 0], zIndex: 50 }}
+                                        whileHover={kidSimpleMode ? { scale: 1.12, zIndex: 50 } : { scale: 1.25, rotate: [0, -5, 5, 0], zIndex: 50 }}
                                         whileTap={{ scale: 0.9 }}
                                         aria-label={`معلومات عن ${loc.name}`}
-                                        className={`map-marker-chip touch-manipulation relative ${markerButtonPaddingClass} min-w-[40px] min-h-[40px] md:min-w-[44px] md:min-h-[44px] lg:min-w-[48px] lg:min-h-[48px] rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.2)] border-2 md:border-[3px] border-white transition-all ${CATEGORIES.find(c => c.id === loc.cat)?.color || 'bg-slate-400'} ${isSpeaking ? 'ring-2 ring-yellow-400 ring-offset-1' : ''} ${isHighlighted ? 'ring-2 ring-fuchsia-300 ring-offset-1 ring-offset-white animate-pulse-glow' : ''}`}
+                                        className={`map-marker-chip touch-manipulation relative ${markerButtonPaddingClass} ${kidSimpleMode ? 'min-w-[32px] min-h-[32px] md:min-w-[36px] md:min-h-[36px] lg:min-w-[40px] lg:min-h-[40px]' : 'min-w-[40px] min-h-[40px] md:min-w-[44px] md:min-h-[44px] lg:min-w-[48px] lg:min-h-[48px]'} rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.2)] border-2 md:border-[3px] border-white transition-all ${CATEGORIES.find(c => c.id === loc.cat)?.color || 'bg-slate-400'} ${isSpeaking ? 'ring-2 ring-yellow-400 ring-offset-1' : ''} ${isHighlighted ? 'ring-2 ring-fuchsia-300 ring-offset-1 ring-offset-white animate-pulse-glow' : ''} ${kidSimpleMode ? 'map-marker-chip-simple' : ''}`}
                                         style={{ boxShadow: `0 4px 12px rgba(15,23,42,0.25), 0 0 16px ${markerGlow}, 0 2px 6px rgba(0,0,0,0.1)` }}
                                     >
-                                        <span className={`${markerEmojiClass} animate-bounce-slow inline-block filter drop-shadow-lg`}>{loc.emoji}</span>
-                                        <div className="absolute inset-0 rounded-full animate-ping opacity-50 bg-inherit" />
+                                        <span className={`${markerEmojiClass} ${kidSimpleMode ? 'leading-none' : 'animate-bounce-slow'} inline-block filter drop-shadow-lg`}>{markerSymbol}</span>
+                                        {!kidSimpleMode && <div className="absolute inset-0 rounded-full animate-ping opacity-50 bg-inherit" />}
                                         {(isHovered || isHighlighted) && (
                                             <motion.div
                                                 initial={{ opacity: 0 }}

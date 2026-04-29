@@ -1625,7 +1625,6 @@ export default function LessonsPage() {
                                     src={media.path}
                                     autoPlay
                                     muted
-                                    defaultMuted
                                     loop
                                     playsInline
                                     preload="auto"

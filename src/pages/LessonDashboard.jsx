@@ -1651,7 +1651,7 @@ export default function LessonDashboard() {
                                                 initial={{ opacity: 0, y: 20, rotateX: -60 }}
                                                 whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
                                                 transition={{ delay: (idx % 6) * 0.1, type: "spring", stiffness: 100, damping: 15 }}
-                                                whileHover={{ scale: 1.03, y: -4, boxShadow: "0px 12px 30px rgba(99, 102, 241, 0.2)" }}
+                                                whileHover={{ scale: 1.03, y: -4 }}
                                                 className={`lesson-dashboard-map-quick-card rounded-2xl border p-2.5 text-right transition-all stagger-item ${isSelected ? 'border-indigo-300 bg-indigo-50/70' : 'border-slate-200 bg-white'}`}
                                             >
                                                 <button
