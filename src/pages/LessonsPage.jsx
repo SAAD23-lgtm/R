@@ -433,6 +433,10 @@ const LESSON_SEARCH_LINKS = [
   {
     title: 'جولة الأقصر في مصر',
     url: 'https://www.youtube.com/results?search_query=Luxor+Egypt+tour'
+  },
+  {
+    title: 'تحدث مع الخريطة',
+    url: 'https://talk-to-the-map.netlify.app/'
   }
 ];
 
@@ -1182,13 +1186,13 @@ export default function LessonsPage() {
           className="mb-10 rounded-[28px] border-2 border-white bg-white/90 p-5 shadow-lg text-right"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xl font-black text-slate-800">سيرشات يوتيوب جاهزة للدروس</h3>
+            <h3 className="text-xl font-black text-slate-800">روابط تعليمية جاهزة للدروس</h3>
             <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-black">
               {toArabicNumber(LESSON_SEARCH_LINKS.length)} روابط
             </span>
           </div>
           <p className="mt-2 text-sm font-bold text-slate-600">
-            افتح أي رابط من دول وهتلاقي فيديوهات كتير تشرح نفس موضوعات الدروس.
+            افتح أي رابط من دول وهتلاقي فيديوهات وأدوات تفاعلية تساعدك تراجع نفس موضوعات الدروس.
           </p>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {LESSON_SEARCH_LINKS.map((searchItem) => (

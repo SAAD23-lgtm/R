@@ -1,12 +1,20 @@
 import { motion } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { House, BookOpen, MapTrifold, Trophy } from 'phosphor-react';
+import { House, BookOpen, MapTrifold, Trophy, GlobeHemisphereEast } from 'phosphor-react';
 import { useGameStore } from '../store/gameStore';
 import { CURRICULUM_DATA, MAP_LOCATIONS } from '../data/curriculumData';
+
+const TALK_TO_MAP_URL = 'https://talk-to-the-map.netlify.app/';
 
 const NAV_ITEMS = [
     { path: '/home', icon: <House size={32} weight="fill" />, label: 'الرئيسية' },
     { path: '/lessons', icon: <BookOpen size={32} weight="fill" />, label: 'الدروس' },
+    {
+        path: TALK_TO_MAP_URL,
+        icon: <GlobeHemisphereEast size={32} weight="fill" />,
+        label: 'تحدث مع الخريطة',
+        external: true
+    },
     { path: '/map', icon: <MapTrifold size={32} weight="fill" />, label: 'الخريطة' },
     { path: '/awards', icon: <Trophy size={32} weight="fill" />, label: 'الجوائز' },
 ];
@@ -27,6 +35,7 @@ export default function MagicalNavbar() {
     const colorByPath = {
         '/home': 'from-amber-300 via-orange-300 to-pink-300',
         '/lessons': 'from-sky-300 via-cyan-300 to-emerald-300',
+        [TALK_TO_MAP_URL]: 'from-teal-300 via-cyan-300 to-blue-300',
         '/map': 'from-pink-300 via-violet-300 to-blue-300',
         '/awards': 'from-yellow-300 via-amber-300 to-rose-300'
     };
@@ -34,12 +43,13 @@ export default function MagicalNavbar() {
     const iconGlowByPath = {
         '/home': 'bg-amber-50 text-amber-600',
         '/lessons': 'bg-sky-50 text-sky-600',
+        [TALK_TO_MAP_URL]: 'bg-cyan-50 text-cyan-600',
         '/map': 'bg-pink-50 text-pink-600',
         '/awards': 'bg-rose-50 text-rose-600'
     };
 
     return (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[12000] w-full max-w-md px-3 sm:px-4 sm:bottom-6 pointer-events-none">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[12000] w-full max-w-xl px-3 sm:px-4 sm:bottom-6 pointer-events-none">
             <motion.div
                 initial={{ y: 100, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -57,28 +67,20 @@ export default function MagicalNavbar() {
                 <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-amber-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
 
                 {NAV_ITEMS.map((item, index) => {
-                    const isActive = location.pathname === item.path;
+                    const isActive = !item.external && location.pathname === item.path;
                     const activeGradient = colorByPath[item.path] || 'from-pink-300 to-sky-300';
                     const activeGlow = iconGlowByPath[item.path] || 'bg-pink-50 text-pink-600';
-                    return (
-                        <motion.button
-                            key={item.path}
-                            onClick={() => navigate(item.path)}
-                            whileHover={{ scale: 1.12, y: -6 }}
-                            whileTap={{ scale: 0.9 }}
-                            initial={{ y: 12, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            transition={{ delay: index * 0.05 }}
-                            className={`flex flex-col items-center gap-0.5 sm:gap-1 px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl transition-all relative ${isActive
-                                ? 'text-slate-900'
-                                : 'text-slate-400 hover:text-slate-600'
-                                }`}
-                        >
+                    const sharedClassName = `flex flex-col items-center gap-0.5 sm:gap-1 px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl transition-all relative ${isActive
+                        ? 'text-slate-900'
+                        : 'text-slate-400 hover:text-slate-600'
+                        }`;
+                    const content = (
+                        <>
                             {isActive && (
                                 <motion.div
                                     layoutId="nav-pill"
                                     className={`absolute inset-0 rounded-xl sm:rounded-2xl -z-10 bg-gradient-to-r ${activeGradient} opacity-20`}
-                                    transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
+                                    transition={{ type: 'spring', bounce: 0.3, duration: 0.6 }}
                                 />
                             )}
                             <motion.div
@@ -88,7 +90,44 @@ export default function MagicalNavbar() {
                             >
                                 {item.icon}
                             </motion.div>
-                            <span className="text-[9px] sm:text-[11px] font-black hidden sm:inline">{item.label}</span>
+                            <span className="text-[9px] sm:text-[11px] font-black hidden sm:inline text-center leading-tight whitespace-nowrap">
+                                {item.label}
+                            </span>
+                        </>
+                    );
+
+                    if (item.external) {
+                        return (
+                            <motion.a
+                                key={item.path}
+                                href={item.path}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                whileHover={{ scale: 1.12, y: -6 }}
+                                whileTap={{ scale: 0.9 }}
+                                initial={{ y: 12, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                transition={{ delay: index * 0.05 }}
+                                className={sharedClassName}
+                                aria-label={item.label}
+                            >
+                                {content}
+                            </motion.a>
+                        );
+                    }
+
+                    return (
+                        <motion.button
+                            key={item.path}
+                            onClick={() => navigate(item.path)}
+                            whileHover={{ scale: 1.12, y: -6 }}
+                            whileTap={{ scale: 0.9 }}
+                            initial={{ y: 12, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            transition={{ delay: index * 0.05 }}
+                            className={sharedClassName}
+                        >
+                            {content}
                         </motion.button>
                     );
                 })}

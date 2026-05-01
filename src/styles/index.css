@@ -3045,6 +3045,7 @@ body::before {
     0 18px 36px rgba(8, 38, 78, 0.22),
     inset 0 -6px 0 rgba(31, 92, 152, 0.08);
   isolation: isolate;
+  gap: 0;
 }
 
 .kid-treasure-home .home-library-media-card::before {
@@ -3070,10 +3071,64 @@ body::before {
   transform: translateX(180%) rotate(12deg);
 }
 
-.kid-treasure-home .home-library-media-icon {
+.kid-treasure-home .home-library-media-preview {
   position: relative;
   z-index: 2;
-  filter: drop-shadow(0 6px 10px rgba(22, 56, 99, 0.25));
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 10px 22px rgba(8, 38, 78, 0.18),
+    inset 0 -3px 0 rgba(31, 92, 152, 0.08);
+  background: linear-gradient(145deg, #e9f6ff, #fff8e6);
+}
+
+.kid-treasure-home .home-library-media-preview video,
+.kid-treasure-home .home-library-media-preview img {
+  display: block;
+  filter: saturate(1.12) contrast(1.04) brightness(1.03);
+}
+
+.kid-treasure-home .home-library-media-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(11, 39, 78, 0.28), rgba(11, 39, 78, 0) 45%);
+}
+
+.kid-treasure-home .home-library-media-file {
+  background: linear-gradient(145deg, #e9f2ff, #fff4fb);
+  color: #17436f;
+  font-size: 0.8rem;
+  font-weight: 900;
+  padding: 0.75rem;
+}
+
+.kid-treasure-home .home-library-media-badge {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  z-index: 3;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.92);
+  color: #17436f;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.62rem;
+  font-weight: 900;
+  box-shadow: 0 8px 16px rgba(5, 28, 64, 0.14);
+}
+
+.kid-treasure-home .home-library-media-badge.video {
+  color: #075985;
+}
+
+.kid-treasure-home .home-library-media-badge.image {
+  color: #9d174d;
+}
+
+.kid-treasure-home .home-library-media-badge.audio,
+.kid-treasure-home .home-library-media-badge.file {
+  color: #5b21b6;
 }
 
 .kid-treasure-home .home-library-media-title {
@@ -3081,13 +3136,13 @@ body::before {
   z-index: 2;
   color: #133a66;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  text-wrap: balance;
 }
 
-.kid-treasure-home .home-library-media-hint {
+.kid-treasure-home .home-library-media-desc {
   position: relative;
   z-index: 2;
-  color: #38699f;
-  letter-spacing: 0.1px;
+  color: #476b91;
 }
 
 .kid-treasure-home .home-library-media-overlay {

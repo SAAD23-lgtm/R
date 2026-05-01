@@ -1,17 +1,17 @@
+import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { X } from 'phosphor-react';
-import { useEffect } from 'react';
 import { playLandmarkSound } from '../../utils/landmarkSounds';
 import { useGameStore } from '../../store/gameStore';
 
 const buildQuickFacts = (location) => {
   if (!location?.simpleInfo) return [];
   return [
-    { id: 'what', icon: '', label: 'ما هو؟', value: location.simpleInfo.what },
-    { id: 'where', icon: '', label: 'أين؟', value: location.simpleInfo.where },
-    { id: 'why', icon: '', label: 'لماذا؟', value: location.simpleInfo.why },
-    { id: 'how-much', icon: '', label: 'كم؟', value: location.simpleInfo.howMuch }
+    { id: 'what', label: 'ما هو؟', value: location.simpleInfo.what },
+    { id: 'where', label: 'أين؟', value: location.simpleInfo.where },
+    { id: 'why', label: 'لماذا؟', value: location.simpleInfo.why },
+    { id: 'how-much', label: 'كم؟', value: location.simpleInfo.howMuch }
   ].filter((item) => item.value);
 };
 
@@ -19,7 +19,6 @@ export default function LocationDialog({ location, onClose }) {
   const navigate = useNavigate();
   const { soundEnabled = true } = useGameStore();
 
-  // تشغيل صوت المعلم عند فتح الحوار
   useEffect(() => {
     if (location && soundEnabled) {
       playLandmarkSound(location, { soundEnabled, volume: 0.12 });
@@ -45,7 +44,7 @@ export default function LocationDialog({ location, onClose }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/28 p-3 sm:p-4"
+      className="fixed inset-0 z-[50000] flex items-start justify-center overflow-y-auto bg-slate-950/70 px-3 pb-36 pt-12 backdrop-blur-sm sm:px-5 sm:pb-40 sm:pt-16"
       onClick={onClose}
     >
       <motion.div
@@ -53,93 +52,105 @@ export default function LocationDialog({ location, onClose }) {
         animate={{ scale: 1, y: 0 }}
         exit={{ scale: 0.92, y: 18 }}
         onClick={(e) => e.stopPropagation()}
-        className="character-dialog w-full max-w-xl max-h-[84vh] overflow-y-auto rounded-[28px] border border-white/70 bg-white/95 p-4 sm:p-5 shadow-2xl"
+        className="character-dialog flex w-full max-w-xl max-h-[calc(100vh-11rem)] flex-col overflow-hidden rounded-[26px] border-4 border-white bg-white shadow-[0_24px_80px_rgba(15,23,42,0.35)] sm:max-h-[calc(100vh-13rem)]"
       >
-        <div className="mb-3 flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="text-4xl md:text-5xl animate-bounce-slow">{location.emoji || ''}</div>
-            <div className="min-w-0 text-right">
-              <h2 className="truncate text-2xl font-black text-slate-800">{location.name}</h2>
-              <p className="mt-0.5 text-xs font-black text-slate-500">{location.governorate || 'مصر'}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
-            title="إغلاق"
-          >
-            <X size={24} weight="bold" />
-          </button>
-        </div>
-
-        <div className="mb-5 space-y-3">
-          {!!intro && (
-            <div className="rounded-2xl bg-purple-100 p-3">
-              <p className="text-sm font-bold leading-relaxed text-slate-800">{intro}</p>
-            </div>
-          )}
-
-          {!!funFact && (
-            <div className="rounded-2xl border-2 border-yellow-400 bg-yellow-100 p-3">
-              <p className="text-sm font-bold leading-relaxed text-slate-800">
-                <span className="mr-2 text-xl"></span>
-                {funFact}
-              </p>
-            </div>
-          )}
-
-          {!!explanation && (
-            <div className="rounded-2xl bg-blue-100 p-3">
-              <p className="text-sm font-bold leading-relaxed text-slate-800">{explanation}</p>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="rounded-2xl bg-green-100 p-3">
-              <p className="text-sm font-bold leading-relaxed text-slate-800">
-                <span className="font-black"> موقعي:</span> {locText}
-              </p>
-            </div>
-            <div className="rounded-2xl bg-orange-100 p-3">
-              <p className="text-sm font-bold leading-relaxed text-slate-800">
-                <span className="font-black"> أهميتي:</span> {importance}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {!!quickFacts.length && (
-          <div className="mb-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {quickFacts.map((fact) => (
-              <div key={fact.id} className="rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 p-3 text-white">
-                <div className="mb-1 flex items-center gap-1.5">
-                  <span className="text-lg">{fact.icon}</span>
-                  <p className="text-[11px] font-black">{fact.label}</p>
-                </div>
-                <p className="text-xs font-bold leading-relaxed">{fact.value}</p>
+        <div className="shrink-0 border-b border-slate-100 bg-gradient-to-l from-cyan-50 via-white to-emerald-50 px-4 py-3 sm:px-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-3 text-right">
+              <div className="min-w-0">
+                <h2 className="text-xl font-black leading-tight text-slate-800 sm:text-2xl">{location.name}</h2>
+                <p className="mt-1 text-sm font-black text-indigo-500">{location.governorate || 'مصر'}</p>
               </div>
-            ))}
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl shadow-md sm:h-14 sm:w-14">
+                {location.emoji || ''}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="shrink-0 rounded-2xl bg-slate-100 p-1.5 text-slate-500 transition hover:bg-rose-100 hover:text-rose-600"
+              title="إغلاق"
+            >
+              <X size={24} weight="bold" />
+            </button>
           </div>
-        )}
+        </div>
 
-        <div className="flex gap-3">
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={handleStartQuiz}
-            className="btn-primary flex-1 text-base sm:text-lg"
-          >
-             ابدأ الاختبار
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={onClose}
-            className="rounded-2xl bg-gray-200 px-5 py-3 font-bold text-gray-800"
-          >
-            إغلاق
-          </motion.button>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-5">
+          <div className="mb-3 rounded-2xl border-2 border-sky-100 bg-sky-50 px-4 py-2.5 text-right">
+            <p className="text-xs font-black text-sky-700 sm:text-sm">
+              اقرأ البطاقات بهدوء. كل بطاقة فيها فكرة واحدة سهلة.
+            </p>
+          </div>
+
+          <div className="mb-4 space-y-2.5 text-right">
+            {!!intro && (
+              <div className="rounded-2xl border border-violet-100 bg-violet-50 p-3">
+                <p className="mb-1 text-xs font-black text-violet-700">مرحبًا</p>
+                <p className="text-sm font-bold leading-relaxed text-slate-800 sm:text-base">{intro}</p>
+              </div>
+            )}
+
+            {!!funFact && (
+              <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-3">
+                <p className="mb-1 text-xs font-black text-amber-700">هل تعلم؟</p>
+                <p className="text-sm font-bold leading-relaxed text-slate-800 sm:text-base">{funFact}</p>
+              </div>
+            )}
+
+            {!!explanation && (
+              <div className="rounded-2xl border border-blue-100 bg-blue-50 p-3">
+                <p className="mb-1 text-xs font-black text-blue-700">المعلومة الأساسية</p>
+                <p className="text-sm font-bold leading-relaxed text-slate-800 sm:text-base">{explanation}</p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-3">
+                <p className="mb-1 text-xs font-black text-emerald-700">موقعي</p>
+                <p className="text-sm font-bold leading-relaxed text-slate-800 sm:text-base">{locText}</p>
+              </div>
+              <div className="rounded-2xl border border-orange-100 bg-orange-50 p-3">
+                <p className="mb-1 text-xs font-black text-orange-700">أهميتي</p>
+                <p className="text-sm font-bold leading-relaxed text-slate-800 sm:text-base">{importance}</p>
+              </div>
+            </div>
+          </div>
+
+          {!!quickFacts.length && (
+            <div className="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {quickFacts.map((fact) => (
+                <div
+                  key={fact.id}
+                  className="rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 p-3 text-right text-white shadow-md"
+                >
+                  <p className="mb-1 text-xs font-black text-white/80">{fact.label}</p>
+                  <p className="text-xs font-bold leading-relaxed sm:text-sm">{fact.value}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="shrink-0 border-t border-slate-100 bg-white px-4 py-3 sm:px-5">
+          <div className="flex flex-col-reverse gap-3 sm:flex-row">
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={handleStartQuiz}
+              className="btn-primary flex-1 rounded-2xl py-2.5 text-sm sm:text-base"
+            >
+              ابدأ الاختبار
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={onClose}
+              className="rounded-2xl bg-slate-200 px-6 py-2.5 text-sm font-black text-slate-800 transition hover:bg-slate-300 sm:text-base"
+            >
+              إغلاق
+            </motion.button>
+          </div>
         </div>
       </motion.div>
     </motion.div>

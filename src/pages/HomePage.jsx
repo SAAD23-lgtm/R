@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { motion, AnimatePresence } from 'framer-motion';
@@ -7,6 +7,54 @@ import { useGameStore } from '../store/gameStore';
 
 import { LEVELS_SYSTEM, CURRICULUM_DATA } from '../data/curriculumData';
 import MediaViewer from '../components/MediaViewer';
+
+const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'jfif', 'png', 'webp', 'svg'];
+const VIDEO_EXTENSIONS = ['mp4', 'mov', 'webm', 'm4v'];
+const AUDIO_EXTENSIONS = ['mp3', 'wav', 'ogg', 'm4a', 'aac'];
+const VIDEO_FALLBACK_SRC = '/lesson-media/lesson2_nile_delta.webm';
+const IMAGE_FALLBACK_SRC = '/lesson-media/egypt_map.svg';
+
+const getPathExtension = (path = '') => {
+  const cleanPath = String(path || '').split('?')[0].split('#')[0];
+  const dotIndex = cleanPath.lastIndexOf('.');
+  return dotIndex >= 0 ? cleanPath.slice(dotIndex + 1).toLowerCase() : '';
+};
+
+const getHomeMediaType = (media = {}) => {
+  const explicitType = String(media.type || '').toLowerCase();
+  if (['image', 'video', 'audio'].includes(explicitType)) return explicitType;
+  const extension = getPathExtension(media.path || '');
+  if (IMAGE_EXTENSIONS.includes(extension)) return 'image';
+  if (VIDEO_EXTENSIONS.includes(extension)) return 'video';
+  if (AUDIO_EXTENSIONS.includes(extension)) return 'audio';
+  return 'file';
+};
+
+const hasArabicChars = (text = '') => /[\u0600-\u06FF]/.test(String(text || ''));
+const hasLatinChars = (text = '') => /[A-Za-z]/.test(String(text || ''));
+
+const getHomeMediaTitle = (media = {}, ownerLesson = null) => {
+  const rawTitle = String(media.title || '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const noisyTitle = /^\d+(\s|\b)|\d{3,}.*1536x1087/i.test(rawTitle);
+  if (rawTitle && !noisyTitle && (!hasLatinChars(rawTitle) || hasArabicChars(rawTitle))) return rawTitle;
+  return ownerLesson?.title ? `من درس: ${ownerLesson.title}` : 'محتوى تعليمي';
+};
+
+const getHomeMediaDescription = (media = {}, ownerLesson = null) => {
+  const rawDescription = String(media.description || '').trim();
+  if (rawDescription) return rawDescription;
+  const keyPoint = ownerLesson?.keyPoints?.[0];
+  const objective = ownerLesson?.objectives?.[0];
+  const summary = ownerLesson?.summary || ownerLesson?.description;
+  return keyPoint || objective || summary || 'وسيط تعليمي يشرح فكرة من الدرس بطريقة بسيطة.';
+};
+
+const getHomeMediaTypeLabel = (type) => {
+  if (type === 'video') return 'فيديو تعليمي';
+  if (type === 'image') return 'صورة تعليمية';
+  if (type === 'audio') return 'ملف صوتي';
+  return 'ملف تعليمي';
+};
 
 
 
@@ -139,6 +187,16 @@ export default function HomePage() {
     objectives: lesson.objectives?.length || 0,
     media: lesson.media?.length || 0
   }));
+
+  const libraryMediaItems = CURRICULUM_DATA.lessons
+    .flatMap((lesson) => (lesson.media || []).map((media) => ({
+      media,
+      ownerLesson: lesson,
+      mediaType: getHomeMediaType(media),
+      title: getHomeMediaTitle(media, lesson),
+      description: getHomeMediaDescription(media, lesson)
+    })))
+    .slice(0, 8);
 
 
 
@@ -725,11 +783,11 @@ export default function HomePage() {
 
           <div className="home-library-grid grid grid-cols-2 md:grid-cols-4 gap-6">
 
-            {CURRICULUM_DATA.lessons.flatMap(l => l.media || []).slice(0, 8).map((media, i) => (
+            {libraryMediaItems.map(({ media, ownerLesson, mediaType, title, description }, i) => (
 
               <motion.button
 
-                key={i}
+                key={`${ownerLesson.id}-${media.path || title}-${i}`}
 
                 type="button"
 
@@ -749,35 +807,69 @@ export default function HomePage() {
 
                 whileTap={{ scale: 0.97 }}
 
-                className="home-library-media-card bg-white rounded-3xl p-6 shadow-xl cursor-pointer group relative overflow-hidden h-48 flex flex-col items-center justify-center text-center"
+                className="home-library-media-card bg-white rounded-3xl p-3 shadow-xl cursor-pointer group relative overflow-hidden min-h-[250px] flex flex-col text-right"
 
                 onClick={() => {
-                  const ownerLesson = CURRICULUM_DATA.lessons.find((lesson) => lesson.media?.includes(media));
-                  const mediaType = media.type
-                    || (/\.((jpg|jpeg|jfif|png|webp|svg))$/i.test(media.path || '')
-                      ? 'image'
-                      : (/\.((mp3|wav|ogg|m4a|aac))$/i.test(media.path || '') ? 'audio' : 'video'));
                   setSelectedMedia({
                     ...media,
                     type: mediaType,
-                    title: media.title || `من درس ${ownerLesson?.title || 'المنهج'}`,
-                    description: media.description || `وسيط تفاعلي من ${ownerLesson?.title || 'الدروس'}.`
+                    title,
+                    description
                   });
                 }}
 
-                aria-label={media.title}
+                aria-label={title}
 
               >
 
-                <div className="home-library-media-icon text-5xl mb-4 group-hover:scale-125 transition-transform duration-500">
-
-                  {media.type === 'video' ? '' : media.type === 'image' ? '' : ''}
-
+                <div className={`home-library-media-preview ${mediaType} relative z-[2] overflow-hidden rounded-2xl aspect-video bg-slate-100`}>
+                  {mediaType === 'image' ? (
+                    <img
+                      src={media.path}
+                      alt={title}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                      onError={(event) => {
+                        const image = event.currentTarget;
+                        if (image.dataset.fallbackApplied === 'true') return;
+                        image.dataset.fallbackApplied = 'true';
+                        image.src = IMAGE_FALLBACK_SRC;
+                      }}
+                    />
+                  ) : mediaType === 'video' ? (
+                    <video
+                      className="h-full w-full object-cover"
+                      src={media.path}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      onCanPlay={(event) => {
+                        event.currentTarget.play().catch(() => {});
+                      }}
+                      onError={(event) => {
+                        const player = event.currentTarget;
+                        const currentSrc = player.currentSrc || player.src || '';
+                        if (player.dataset.fallbackApplied === 'true' || currentSrc.includes(VIDEO_FALLBACK_SRC)) return;
+                        player.dataset.fallbackApplied = 'true';
+                        player.src = VIDEO_FALLBACK_SRC;
+                        player.load();
+                      }}
+                    />
+                  ) : (
+                    <div className="home-library-media-file h-full w-full flex items-center justify-center">
+                      <span>{getHomeMediaTypeLabel(mediaType)}</span>
+                    </div>
+                  )}
+                  <span className={`home-library-media-badge ${mediaType}`}>
+                    {getHomeMediaTypeLabel(mediaType)}
+                  </span>
                 </div>
 
-                <p className="home-library-media-title font-black text-slate-800 text-sm line-clamp-2">{media.title}</p>
+                <p className="home-library-media-title mt-3 font-black text-slate-800 text-sm line-clamp-2">{title}</p>
 
-                <span className="home-library-media-hint text-[11px] mt-2 font-bold">اضغط عشان تفتح المحتوى</span>
+                <p className="home-library-media-desc mt-2 text-xs font-bold leading-relaxed line-clamp-2">{description}</p>
 
                 <div className="home-library-media-overlay absolute inset-0 bg-gradient-to-t from-purple-600/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
@@ -923,4 +1015,5 @@ export default function HomePage() {
   );
 
 }
+
 
